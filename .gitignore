@@ -1,0 +1,15 @@
+build/
+sdkconfig*
+!sdkconfig.defaults
+components/airngin/secrets.h
+__pycache__/
+*.pyc
+*.bin
+*.elf
+*.map
+*.log
+*.pem
+*.key
+.env*
+.DS_Store
+.vscode/

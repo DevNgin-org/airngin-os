@@ -1,0 +1,42 @@
+name: Firmware and runtime
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sh tests/channels.sh
+        env:
+          CFLAGS: -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie
+          UBSAN_OPTIONS: halt_on_error=1
+      - run: python3 tools/check_release.py
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {chip: esp32, mode: SERIAL_DEMO}
+          - {chip: esp32s3, mode: SERIAL_DEMO}
+          - {chip: esp32s2, mode: COAP}
+          - {chip: esp32c2, mode: SERIAL_DEMO}
+          - {chip: esp32c3, mode: SERIAL_DEMO}
+          - {chip: esp32c6, mode: TLS_AES}
+          - {chip: esp32s3, mode: TCP}
+          - {chip: esp32s3, mode: TCP_AES}
+          - {chip: esp32s3, mode: TLS}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build with disposable test configuration
+        run: |
+          docker run --rm -v "$PWD:/project" -w /project espressif/idf:v5.4.4 bash -ec '
+            python tests/fixture.py ${{ matrix.chip }}
+            python tools/profile.py ${{ matrix.mode }} --target ${{ matrix.chip }}
+            test -s build/${{ matrix.chip }}/${{ matrix.mode }}/AirClimate.bin'
