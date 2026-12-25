@@ -44,3 +44,7 @@ Type FLASH to confirm. At 115200 baud send **temperature 30**, **temperature 21*
 - [profiles](profiles) selects one transport at build time. [tools](tools) contains build and bench utilities. [tests](tests) includes an offline host suite.
 
 The kernel, toolchains and SDK come from Espressif. Firmware OTA replaces the application and AirNgin together. Updating only AirNgin while retaining a separately compiled manufacturer application is outside this version.
+
+## [Try it yourself](examples/thermostat)
+
+Copy both example files to main in a working copy. Simulated temp cycles through 30, 26, 21 and 26 °C every ten seconds. Expect fan high, high, low, low. No physical fan required.
