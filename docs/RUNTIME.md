@@ -44,6 +44,10 @@ A rule latches only when `an_apply` succeeds. While its condition stays true, a 
 
 Each failure logs the zero-based rule and target indices and attempt count at warning level. The final warning marks exhaustion. The boolean result cannot distinguish a bad value from a failed GPIO write, so both follow the same limit. The logic service keeps running and periodic reporting is independent. Retry state uses a fixed array of AN_LIMIT entries with no heap allocation, queue or flash writes. Calling `an_design` during setup clears rule and periodic timer state.
 
+Call an_design only before an_begin. Keep the tables and strings unchanged for the lifetime of the task. Startup aborts on an invalid rule before hardware setup, provisioning or queue allocation. The source and target must differ. Conditions must be valid source values and actions must be valid target values. GPIO uses exactly `on` or `off`. Enum values must match a whole choice. Text follows the same restrictions as a channel update.
+
+Comparators 1 and 2 require a number channel. Numeric literals, including thresholds, must be complete decimal strings of 1–32 bytes within the channel’s inclusive finite bounds. Signs and decimal exponents are allowed. Whitespace, hexadecimal notation, non-finite results and conversion range errors are rejected. Comparator 0 still compares exact strings, so `25` and `25.0` differ. An invalid sample during a numeric comparison leaves the trigger state unchanged until the next valid comparison.
+
 ## Application data
 
 ```cpp

@@ -398,7 +398,35 @@ static void run(void *arg) {
     }
 }
 static bool skip_output(int pin, bool level) { return true; }
+static bool rule_literal(const an_channel *c, const char *v) {
+    if (!v || !*v)
+        return false;
+    if (!c->kind)
+        return !strcmp(v, "on") || !strcmp(v, "off");
+    if (!strcmp(c->kind, "number")) {
+        double n;
+        return rule_number(c, v, &n);
+    }
+    if (!strcmp(c->kind, "enum") && !c->options)
+        return false;
+    /* Use the core's enum/text checks without GPIO writes or command callbacks. */
+    an_device probe = {.spec = c};
+    return an_apply(&probe, v, true);
+}
+static bool rule_valid(const an_rule *r, const an_channel *list, size_t count) {
+    if (r->source >= count || r->target >= count || r->source == r->target || r->op > 2)
+        return false;
+    const an_channel *src = &list[r->source], *dst = &list[r->target];
+    if (dst->input || (r->op && (!src->kind || strcmp(src->kind, "number"))))
+        return false;
+    return rule_literal(src, r->when) && rule_literal(dst, r->value);
+}
 void an_begin(const an_channel *list, size_t count) {
+    if (!count || count > AN_LIMIT || !list || channels[0].write)
+        abort();
+    for (size_t i = 0; i < rule_count; i++)
+        if (!rule_valid(&automation[i], list, count))
+            abort();
     if (!an_hardware() && !an_esp_init())
         abort();
 #ifdef CONFIG_AN_CLOUD
@@ -413,14 +441,6 @@ void an_begin(const an_channel *list, size_t count) {
     updates = xQueueCreate(16, sizeof(update));
     if (!updates)
         abort();
-    if (!count || count > AN_LIMIT || !list || channels[0].write)
-        abort();
-    for (size_t i = 0; i < rule_count; i++) {
-        const an_rule *r = &automation[i];
-        if (r->source >= count || r->target >= count || r->op > 2 || !r->when || !r->value ||
-            list[r->target].input || r->source == r->target)
-            abort();
-    }
     for (size_t i = 0; i < count; i++) {
         const an_channel c = list[i];
         if (c.kind && (!c.initial || (!strcmp(c.kind, "enum") && !c.options)))

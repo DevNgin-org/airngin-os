@@ -11,3 +11,10 @@ ${CC:-cc} ${CFLAGS:-} -Wall -Werror -I"$a/include" -I"$a" -I"$d" tests/rules.c "
 "$t/rules"
 ${CC:-cc} ${CFLAGS:-} -std=c11 -Wall -Werror -I"$a/include" tests/system.c "$a/system.c" -o "$t/system"
 "$t/system"
+
+# Compile the serial path of esp.c with host stand-ins for the SDK and FreeRTOS.
+mkdir "$t/freertos"
+touch "$t/esp_log.h" "$t/freertos/FreeRTOS.h" "$t/freertos/task.h" "$t/freertos/queue.h"
+${CC:-cc} ${CFLAGS:-} -std=c11 -Wall -Werror -I"$t" -I"$a/include" -I"$a" -I"$d" \
+    tests/rule_validation.c "$a/core.c" "$a/system.c" "$d/cJSON.c" -o "$t/validation"
+"$t/validation"

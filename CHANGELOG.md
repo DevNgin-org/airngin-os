@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Fixed local rules latching after a failed action. Failures now log a warning and permit up to three delayed retries while the condition holds.
+- Validate rule conditions and actions against their channels before board setup. Ignore malformed numeric samples without changing trigger state.
 
 ## 1.0.0 — release candidate
 
