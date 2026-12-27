@@ -18,7 +18,7 @@ CFLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -no-pie" UBSAN_OPTI
 ```
 
 - channels.c checks routing, polarity, input debounce, write protection, JSON parsing, CoAP and typed values.
-- rules.c uses a simulated clock to check trigger edges and periodic dirty state.
+- rules.c uses a simulated clock, a fallible pin writer and the real an_apply to check trigger edges, retry timing and exhaustion, cancellation, wraparound, delayed passes, independent rules, command callbacks, invalid values and periodic reports. Run `CFLAGS="-DTEST_TICK_HZ=100U" sh tests/channels.sh` to exercise a 100 Hz clock in place of the default 1000 Hz test clock.
 - system.c uses a fake port to exercise initialization, storage errors, service rollback, duplicate detection, scheduling, deferred events, queue overflow and watchdog failure.
 - fixture.py creates disposable values for compile-only CI. Never provision real hardware from these fixtures.
 

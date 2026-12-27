@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed local rules latching after a failed action. Failures now log a warning and permit up to three delayed retries while the condition holds.
+
 ## 1.0.0 — release candidate
 
 - Added an injectable C hardware interface and an ESP-IDF port covering GPIO, time, NVS, reset reason, heap and the task watchdog.

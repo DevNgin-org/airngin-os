@@ -40,6 +40,10 @@ Fields in order are key, pin, active-low, read-only from the remote side, data t
 
 Use 1–16 operations and up to 16 rules. Keep one period per channel in seconds, 0 to 3600. Zero disables periodic refresh, while changes and reconnection can still report. Each rule stores zero-based source index, comparator (0 exact string, 1 numeric greater, 2 numeric less), target index, threshold and output value. Rules fire on false-to-true transitions, including an initially true condition. Use numeric comparisons only on numbers. Keep targets writable and avoid cycles or conflicting rules. Application tables are trusted C data. Incorrect counts can cause a fault.
 
+A rule latches only when `an_apply` succeeds. While its condition stays true, a failed action gets up to three retries. Each wait starts at the pass that failed and lasts 250, 500 or 1000 ms in sequence, converted to scheduler ticks with a minimum of one tick. A late pass makes just one attempt. A false condition cancels pending work and resets the attempt count. After four failures the rule waits for a new false-to-true transition. A successful action is never repeated during the same continuous match, even if a manual command changes the target.
+
+Each failure logs the zero-based rule and target indices and attempt count at warning level. The final warning marks exhaustion. The boolean result cannot distinguish a bad value from a failed GPIO write, so both follow the same limit. The logic service keeps running and periodic reporting is independent. Retry state uses a fixed array of AN_LIMIT entries with no heap allocation, queue or flash writes. Calling `an_design` during setup clears rule and periodic timer state.
+
 ## Application data
 
 ```cpp
